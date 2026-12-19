@@ -1,0 +1,15 @@
+Reference,Qty per controller,Part,Value,Source,SKU,Unit price AUD
+U1,1,ESP32-C3 Super Mini,,owned,,
+-,2,Male pin header 1x8 2.54mm,,owned,,
+"D1,D2",2,IR LED 5mm 940nm,,Core Electronics,ADA388,0.61
+Q1,1,S8050 NPN TO-92,,Core Electronics,FIT0322,0.03
+R1,1,Resistor 1/4W axial,1k,owned,,
+R2,1,Resistor 1/4W axial,10k,owned,,
+R3,1,Resistor 1/4W axial,20-22R,owned,,
+U2,1,TSOP38238 IR receiver 38kHz,,Core Electronics,ADA157,3.65
+S1,1,Fermion SHT40 breakout,,Core Electronics,SEN0428,14.02
+PCB,1,IR A/C v1 carrier board,44x30mm 2-layer,PCBWay,pcb/ir-ac-gerbers.zip,
+-,3,M2.5x6 self-tapping screw,,,,
+-,4,M2.5x16 self-tapping screw,,,,
+-,2,3.5mm countersunk wall screw + plug,,,,
+-,1,5V USB supply + USB-C cable,,owned,,
