@@ -69,7 +69,7 @@ for zz in (6, 10, 14):
 
 # ---------------- base plate (screws to the wall) ----------------
 base = box(T + CL, OW - T - CL, T + CL, OH - T - CL, 0, BASE_T)
-base = base.edges("|Z").fillet(1.0)
+base = base.edges("|Z").fillet(2.75)   # matches the shell's 3 mm inner corners minus clearance
 for (x, y) in POSTS:
     base = base.union(cyl(x, y, 3.0, BASE_T - 0.01, FZ - 0.2))
     base = base.cut(cyl(x, y, 1.1, BASE_T, FZ))                 # 2.2 pilot for M2.5 self-tapping
