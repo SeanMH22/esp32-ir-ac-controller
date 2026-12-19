@@ -1,0 +1,100 @@
+# Bedroom: Fujitsu AST12LMACW, remote AR-JW17
+# ESP32-C3 Super Mini IR controller. Paste into ESPHome Device Builder.
+substitutions:
+  device_name: bedroom-ac-ir
+  friendly_name: Bedroom AC IR
+  temp_offset: "0.0"
+
+# Wiring (ESP32-C3 Super Mini, matches the "IR A/C v1" carrier PCB):
+#   GPIO4  -> R1 1k -> S8050 base (R2 10k base->GND keeps the LEDs off at boot)
+#             5V -> R3 22R -> D1 -> D2 (two IR LEDs in series) -> S8050 collector, emitter -> GND
+#   GPIO3  <- TSOP38238 OUT (VS 3V3, GND)
+#   GPIO5  <-> SHT40 SDA     GPIO6 -> SHT40 SCL      (sensor VCC 3V3, GND)
+#   GPIO8  = onboard blue LED (status). Avoid GPIO2/8/9 for wiring (boot pins).
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+  encryption:
+    # Paste the key the Device Builder generated for this device:
+    key: "PASTE_BUILDER_KEY_HERE"
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # The Super Mini's tiny antenna drops out at full power; 8.5 dB is the usual fix.
+  output_power: 8.5dB
+  ap:
+    ssid: "${friendly_name} Fallback"
+
+captive_portal:
+
+status_led:
+  pin:
+    number: GPIO8
+    inverted: true
+
+remote_transmitter:
+  id: ir_tx
+  pin: GPIO4
+  carrier_duty_percent: 50%
+  non_blocking: true
+
+remote_receiver:
+  id: ir_rx
+  pin:
+    number: GPIO3
+    inverted: true
+    # Keeps the pin quiet when no receiver is plugged in.
+    mode:
+      input: true
+      pullup: true
+  # Shows decoded remote presses in the logs while testing. Set to "dump: []" later.
+  dump: all
+
+i2c:
+  sda: GPIO5
+  scl: GPIO6
+  frequency: 100kHz
+
+sensor:
+  - platform: sht4x
+    address: 0x44
+    update_interval: 30s
+    temperature:
+      id: room_temp
+      name: Temperature
+      filters:
+        # The board warms the sensor slightly; tune once it's in place.
+        - offset: ${temp_offset}
+    humidity:
+      id: room_humidity
+      name: Humidity
+  - platform: wifi_signal
+    name: Wi-Fi signal
+    update_interval: 60s
+    entity_category: diagnostic
+  - platform: uptime
+    name: Uptime
+    entity_category: diagnostic
+
+climate:
+  - platform: fujitsu_general
+    id: bedroom_ac
+    name: None  # the thermostat uses the device name, with no repeat
+    transmitter_id: ir_tx
+    receiver_id: ir_rx
+    sensor: room_temp
+    humidity_sensor: room_humidity
