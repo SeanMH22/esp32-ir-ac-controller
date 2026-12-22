@@ -21,8 +21,8 @@ Board: 44 x 30 mm, 2 layers, 1.6 mm, through-hole only. Case: 50 x 67 x 19 mm, t
 ## Case
 - Print the shell front face down and the base flat. PLA or PETG, 0.2 mm layers, no supports.
 - Screw the base to the wall (2 countersunk ~3.5 mm screws) or use foam tape.
-- Board sits on the 3 standoffs with M2.5 x 6 self-tapping screws.
+- Board sits on the 3 standoffs with M2.5 x 5 pan-head self-tapping screws.
 - The SHT40 slides down into the cradle in the bottom-right chamber. Wires pass through the slot in the shelf. Plug the slot with a dab of hot glue or Blu-Tack so warm air from the ESP32 doesn't leak into the sensor chamber.
 - The USB-C cable goes out the notch in the bottom. A right-angle or slim USB-C plug fits best.
-- Close with 4 x M2.5 x 16 self-tapping screws from the front.
+- Close with 4 x M2.5 x 12 pan-head self-tapping screws from the front.
 - Mount it where it can see the A/C's front panel, within about 5 m.

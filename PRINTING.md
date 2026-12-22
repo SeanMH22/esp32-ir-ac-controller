@@ -31,9 +31,9 @@ Two parts per controller: `case/ir-ac-case-shell.stl` (front cover) and `case/ir
 
 ## Assembly order
 1. Screw the base to the wall (2 countersunk ~3.5 mm screws and plugs), or use foam tape.
-2. Fit the built board to the 3 standoffs (M2.5 x 6 self-tapping).
+2. Fit the built board to the 3 standoffs (M2.5 x 5 pan-head self-tapping).
 3. Slide the SHT40 into the cradle, route its wires through the slot in the shelf, and plug the slot with a dab of hot glue or Blu-Tack.
 4. Plug in the USB-C cable through the bottom notch.
-5. Fit the shell and close it with 4 x M2.5 x 16 self-tapping screws from the front.
+5. Fit the shell and close it with 4 x M2.5 x 12 pan-head self-tapping screws from the front.
 
 See [BUILD.md](BUILD.md) for soldering and part orientation, and [BOM.md](BOM.md) for the parts list.
