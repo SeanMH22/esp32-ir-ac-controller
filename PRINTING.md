@@ -32,7 +32,7 @@ Two parts per controller: `case/ir-ac-case-shell.stl` (front cover) and `case/ir
 ## Assembly order
 1. Screw the base to the wall (2 countersunk ~3.5 mm screws and plugs), or use foam tape.
 2. Fit the built board to the 3 standoffs (M2 x 5 self-tapping).
-3. Screw the SHT40 to its 2 standoffs (M2 x 5), pads at the top. Its wires, already soldered to J2, sit in the open notch in the shelf; push each wire up a slit into its hole in the TPU gland, flange toward the sensor. The shell then slides down over the gland, and the base holds it in place. (No TPU? Seal the notch with Blu-Tack instead.)
+3. Screw the SHT40 to its 2 standoffs (M2 x 5), pads at the top. Its wires, already soldered to J2, sit in the open notch in the shelf; slip the heat-shrunk wire bundle up the slit into the TPU gland's hole, flange toward the sensor. The shell then slides down over the gland, and the base holds it in place. (No TPU? Seal the notch with Blu-Tack instead.)
 4. Plug in the USB-C cable through the bottom notch.
 5. Fit the shell and close it with 4 x M2 x 12 self-tapping screws from the front.
 
