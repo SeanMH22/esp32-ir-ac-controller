@@ -19,7 +19,8 @@ WIRE_Z = 8.0                 # wire height (J2 pads ~7.6, SHT40 pads ~7)
 BUNDLE_D = 4.0               # 4 wires in heat-shrink (measure yours; TPU grips ~0.3 mm under)
 SLIT = 0.5
 
-core = box(NX0 + FIT, NX1 - FIT, SY0 + FIT, SY1 + 0.3, Z0 + 0.05, NZ1 - FIT)   # slightly proud on the PCB side
+core = box(NX0 + FIT, NX1 - FIT, SY0 - 0.5, SY1 + 0.3,   # runs into the flange so they are one solid
+            Z0 + 0.05, NZ1 - FIT)   # slightly proud on the PCB side
 flange = box(NX0 - 0.6, NX1 + 1.5, SY0 - 1.0, SY0 - 0.02,   # left edge clears the divider (X 22..24)
               Z0 + 0.05, NZ1 + 1.5)
 g = core.union(flange)
@@ -32,4 +33,4 @@ g = g.cut(hole).cut(slit)
 out = sys.argv[1]
 cq.exporters.export(g, f"{out}/ir-ac-case-gland.stl", tolerance=0.02, angularTolerance=0.1)
 cq.exporters.export(g, f"{out}/ir-ac-case-gland.step")
-bb = g.val().BoundingBox(); print("gland", round(bb.xlen,2), round(bb.ylen,2), round(bb.zlen,2), g.val().isValid())
+bb = g.val().BoundingBox(); print("solids", len(g.solids().vals())); print("gland", round(bb.xlen,2), round(bb.ylen,2), round(bb.zlen,2), g.val().isValid())
