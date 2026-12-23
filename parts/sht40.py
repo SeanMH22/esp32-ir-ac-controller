@@ -2,7 +2,7 @@
 # scaled to the published 14 x 17 mm size and 10 mm hole pitch.
 # Origin: board bottom-left corner, back face at Z=0, pads along the bottom (14 mm) edge, parts on +Z.
 import cadquery as cq, sys
-W, H, T = 14.0, 17.0, 1.6
+W, H, T = 14.0, 17.0, 1.0   # board measured 1.0 mm thick
 def box(cx, cy, z0, sx, sy, sz): return cq.Workplane("XY").box(sx, sy, sz).translate((cx, cy, z0 + sz/2))
 def cyl(cx, cy, z0, d, h): return cq.Workplane("XY").circle(d/2).extrude(h).translate((cx, cy, z0))
 board = cq.Workplane("XY").box(W, H, T, centered=False).edges("|Z").fillet(1.5)

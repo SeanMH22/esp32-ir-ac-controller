@@ -9,7 +9,7 @@ R3,1,Resistor 1/4W axial,20-22R,owned,,
 U2,1,TSOP38238 IR receiver 38kHz,,Core Electronics,ADA157,3.65
 S1,1,Fermion SHT40 breakout,,Core Electronics,SEN0428,14.02
 PCB,1,IR A/C v1 carrier board,44x30mm 2-layer,PCBWay,pcb/ir-ac-gerbers.zip,
--,3,M2.5x5 pan-head self-tapping screw,,,,
--,4,M2.5x12 pan-head self-tapping screw,,,,
+-,5,M2x5 self-tapping screw (PCB + SHT40),,,,
+-,4,M2x12 self-tapping screw,,,,
 -,2,3.5mm countersunk wall screw + plug,,,,
 -,1,5V USB supply + USB-C cable,,owned,,

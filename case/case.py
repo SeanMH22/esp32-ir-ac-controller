@@ -33,8 +33,9 @@ shell = shell.union(box(x0, x1, y0, y1, BASE_T + CL, FZ + 0.01))
 x0, y0 = I(20, 22); x1, y1 = I(IW, 24)
 shelf = box(x0, x1, y0, y1, BASE_T + CL, FZ + 0.01)
 # wire slot through the shelf under J2 (board x 22.5..30.1)
-wx0, _ = B(21.5, 0); wx1, _ = B(31.2, 0)
-shelf = shelf.cut(box(wx0, wx1, y0 - 1, y1 + 1, 7.0, 13.0))
+# open to the back edge, so the shell slides down over wires already soldered to J2 and the SHT40
+wx0, _ = I(23.0, 0); wx1, _ = I(37.0, 0)
+shelf = shelf.cut(box(wx0, wx1, y0 - 1, y1 + 1, -1, 13.0))
 shell = shell.union(shelf)
 
 # USB notch in the bottom wall (open to the back edge), under the module USB-C
@@ -50,8 +51,8 @@ shell = shell.cut(box(tx0, tx1, ty0, ty1, FZ - 1, D + 1))
 
 POSTS = [I(4, 59), I(IW-4, 59), I(21, 4), I(IW-3.5, 3.5)]
 for (x, y) in POSTS:
-    shell = shell.cut(cyl(x, y, 1.6, FZ - 1, D + 1))            # 3.2 clearance for M2.5/M3
-    shell = shell.cut(cyl(x, y, 3.0, D - 1.2, D + 1))           # shallow counterbore for screw head
+    shell = shell.cut(cyl(x, y, 1.2, FZ - 1, D + 1))            # 2.4 clearance for M2
+    shell = shell.cut(cyl(x, y, 2.5, D - 1.2, D + 1))           # counterbore for an M2 socket/pan head (3.8 mm)
 
 # vents: sensor chamber front, bottom, right side
 cx0, _ = I(25, 0); cx1, _ = I(IW - 3, 0)
@@ -72,23 +73,19 @@ base = box(T + CL, OW - T - CL, T + CL, OH - T - CL, 0, BASE_T)
 base = base.edges("|Z").fillet(2.75)   # matches the shell's 3 mm inner corners minus clearance
 for (x, y) in POSTS:
     base = base.union(cyl(x, y, 3.0, BASE_T - 0.01, FZ - 0.2))
-    base = base.cut(cyl(x, y, 1.1, BASE_T, FZ))                 # 2.2 pilot for M2.5 self-tapping
+    base = base.cut(cyl(x, y, 0.8, BASE_T, FZ))                 # 1.6 pilot for M2 self-tapping
 # PCB standoffs (board holes)
 for (bx, by) in [(3.0, 3.0), (41.5, 2.5), (41.5, 27.5)]:
     x, y = B(bx, by)
     base = base.union(cyl(x, y, 2.75, BASE_T - 0.01, BASE_T + 4.0))
-    base = base.cut(cyl(x, y, 1.1, BASE_T, BASE_T + 4.1))
-# SHT40 cradle: two rails with grooves, board 14 wide x 17 tall x ~1.6, slides in from the top
-scx, _ = I(31.5, 0)
-for side in (-1, 1):
-    rx = scx + side * 7.05
-    rail = box(rx - 1.05, rx + 1.05, I(0, 1.0)[1], I(0, 19.0)[1], BASE_T - 0.01, BASE_T + 6.0)
-    gx0 = scx + side * 7.25 - (0.0 if side > 0 else 0.0)
-    groove = box(min(scx + side*6.0, scx + side*7.3), max(scx + side*6.0, scx + side*7.3),
-                 I(0, 2.0)[1], I(0, 20.0)[1], BASE_T + 3.0, BASE_T + 4.9)
-    base = base.union(rail).cut(groove)
-# stop at the bottom of the cradle
-base = base.union(box(scx - 8.1, scx + 8.1, I(0, 1.0)[1], I(0, 2.0)[1], BASE_T - 0.01, BASE_T + 6.0))
+    base = base.cut(cyl(x, y, 0.8, BASE_T, BASE_T + 4.1))       # 1.6 pilot for M2
+# SHT40 (DFRobot SEN0428, 14 x 17 x 1.0 mm) on two M2 standoffs, pads at the top toward the shelf notch.
+# Board spans inner X 25..39, Y 2.5..19.5; its M2 holes (10 mm apart, 2 mm from the edge) land at Y 4.5.
+SHT_STANDOFF = 4.0
+for ix in (27.0, 37.0):
+    x, y = I(ix, 4.5)
+    base = base.union(cyl(x, y, 2.2, BASE_T - 0.01, BASE_T + SHT_STANDOFF))
+    base = base.cut(cyl(x, y, 0.8, BASE_T, BASE_T + SHT_STANDOFF + 0.1))
 # wall screw holes, countersunk for ~3.5 mm screws
 for (ix, iy) in [(11, 12), (32, 40)]:
     x, y = I(ix, iy)
