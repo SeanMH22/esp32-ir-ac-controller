@@ -24,8 +24,8 @@ Quantities are **per controller**. Prices are what was paid at Core Electronics 
 |---|---|---|
 | 1 | Case shell | `case/ir-ac-case-shell.stl`, print front face down |
 | 1 | Case base | `case/ir-ac-case-base.stl`, print flat |
-| 3 | M2.5 x 6 mm self-tapping screw | PCB to base standoffs |
-| 4 | M2.5 x 16 mm self-tapping screw | shell to base, from the front |
+| 5 | M2 x 5 mm self-tapping screw | 3 for the PCB, 2 for the SHT40 (longer bottoms out in the 4 mm standoffs) |
+| 4 | M2 x 12 mm self-tapping screw, socket or pan head | shell to base, from the front (14 mm max) |
 | 2 | ~3.5 mm countersunk screw + wall plug | base to wall (or foam tape) |
 
 ## Power
