@@ -86,6 +86,10 @@ for ix in (27.0, 37.0):
     x, y = I(ix, 4.5)
     base = base.union(cyl(x, y, 2.2, BASE_T - 0.01, BASE_T + SHT_STANDOFF))
     base = base.cut(cyl(x, y, 0.8, BASE_T, BASE_T + SHT_STANDOFF + 0.1))
+# locator for the TPU wire gland (case/gland.py): two low rails either side of it, so it
+# stands on the wires in the right place while the shell goes on (notch X 25..39, shelf Y 24..26 abs)
+base = base.union(box(24.6, 40.5, 22.0, 22.95, BASE_T - 0.01, BASE_T + 2.5))   # behind the flange
+base = base.union(box(25.0, 39.0, 26.35, 26.9, BASE_T - 0.01, BASE_T + 1.8))   # PCB side; low so J2 solder joints (board bottom Z 6) clear it
 # wall screw holes, countersunk for ~3.5 mm screws
 for (ix, iy) in [(11, 12), (32, 40)]:
     x, y = I(ix, iy)
