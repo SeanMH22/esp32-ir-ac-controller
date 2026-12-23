@@ -1,6 +1,6 @@
 # Printing the case
 
-Two parts per controller: `case/ir-ac-case-shell.stl` (front cover) and `case/ir-ac-case-base.stl` (wall plate). STEP versions are next to them if you want to edit in CAD.
+Three parts per controller: `case/ir-ac-case-shell.stl` (front cover), `case/ir-ac-case-base.stl` (wall plate) and `case/ir-ac-case-gland.stl` (TPU wire gland). STEP versions are next to them if you want to edit in CAD.
 
 ## Material
 - **PLA** is fine indoors, away from direct sun.
@@ -22,7 +22,28 @@ Two parts per controller: `case/ir-ac-case-shell.stl` (front cover) and `case/ir
 ## Orientation
 - **Shell: front face down on the bed.** The open back faces up. All the internal walls (sensor chamber, shelf) then print straight up. The slot vents in the top and bottom walls print as short bridges (up to about 26 mm), which any printer with working bridging handles.
 - **Base: flat, wall side down.** The posts and standoffs print straight up. The countersinks for the wall screws open upward.
-- **Wire gland (`ir-ac-case-gland.stl`): TPU 95A, flat on its flange.** No supports. Print slowly (about 20–25 mm/s) with retraction low or off, as usual for TPU.
+- **Wire gland: flat on its flange** (the wide face down, slit pointing sideways). No supports.
+
+## Wire gland (TPU)
+The gland is a small soft plug that seals the wire notch in the shelf, so warm air from the ESP32 side doesn't reach the temperature sensor. It has one 4 mm hole for the 4 sensor wires bundled in heat-shrink, and a slit from its bottom edge so it can go on after the wires are soldered.
+
+| Setting | Value |
+|---|---|
+| Material | TPU 95A (any flexible filament around 95A works) |
+| Nozzle | 0.4 mm |
+| Layer height | 0.2 mm |
+| Walls | 3, infill 100 % (it's thin, so it's nearly all walls anyway) |
+| Speed | 20–25 mm/s |
+| Retraction | Low or off (about 0.5–1 mm on direct drive) |
+| Supports / brim | None |
+| Filament | Under 1 g |
+
+Checks after printing:
+- The slit should open cleanly to the hole. If it fused shut, run a craft knife up it.
+- Heat-shrink the 4 wires together first and measure the bundle. The hole is 4.0 mm; the gland should grip the bundle lightly. If yours is much bigger or smaller, change `BUNDLE_D` in `case/gland.py` and re-export.
+- The base has 2 low rails that the gland stands between, so it stays put while you fit the shell.
+
+No TPU? Leave the gland out and seal the notch around the wires with Blu-Tack.
 
 ## After printing
 1. Clean any bridging sag out of the vents with a craft knife.
