@@ -111,3 +111,10 @@ climate:
     receiver_id: ir_rx
     sensor: room_temp
     humidity_sensor: room_humidity
+
+# The AR-JW17's louvre "jog" button: moves the vertical louvre one step.
+button:
+  - platform: fujitsu_jw
+    fujitsu_jw_id: bedroom_ac
+    step_vertical:
+      name: Louvre step

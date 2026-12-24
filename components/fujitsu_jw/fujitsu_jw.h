@@ -3,6 +3,7 @@
 #include "esphome/core/log.h"
 #include "esphome/core/component.h"
 #include "esphome/core/automation.h"
+#include "esphome/core/hal.h"
 #include "esphome/components/climate_ir/climate_ir.h"
 
 namespace esphome::fujitsu_jw {
@@ -33,6 +34,8 @@ constexpr Model get_model(const uint8_t *message) {
 constexpr uint8_t FUJITSU_GENERAL_MESSAGE_TYPE_ECONOMY = 0x09;
 constexpr uint8_t FUJITSU_GENERAL_MESSAGE_TYPE_NUDGE_VERTICAL = 0x6C;
 constexpr uint8_t FUJITSU_GENERAL_MESSAGE_TYPE_NUDGE_HORIZONTAL = 0x79;
+// AR-JW / AR-DB remotes switch vertical swing on and off with this command (IRremoteESP8266 kFujitsuAcCmdToggleSwingVert)
+constexpr uint8_t FUJITSU_GENERAL_MESSAGE_TYPE_TOGGLE_SWING_VERTICAL = 0x6D;
 
 // clang-format off
 /**
@@ -127,8 +130,7 @@ class FujitsuJWClimate final : public climate_ir::ClimateIR {
       : ClimateIR(FUJITSU_GENERAL_TEMP_MIN, FUJITSU_GENERAL_TEMP_MAX, 1.0f, true, true,
                   {climate::CLIMATE_FAN_AUTO, climate::CLIMATE_FAN_LOW, climate::CLIMATE_FAN_MEDIUM,
                    climate::CLIMATE_FAN_HIGH, climate::CLIMATE_FAN_QUIET},
-                  {climate::CLIMATE_SWING_OFF, climate::CLIMATE_SWING_VERTICAL, climate::CLIMATE_SWING_HORIZONTAL,
-                   climate::CLIMATE_SWING_BOTH}) {}
+                  {climate::CLIMATE_SWING_OFF, climate::CLIMATE_SWING_VERTICAL}) {}
 
   /// Transmit a util message that does not change the climate state (economy, vane steps)
   void transmit_util(uint8_t command);
@@ -155,8 +157,19 @@ class FujitsuJWClimate final : public climate_ir::ClimateIR {
   /// Calculate checksum for a util message
   uint8_t checksum_util_(uint8_t const *message);
 
+  /// Send the vertical swing toggle command and flip the swing state the unit is believed to be in
+  void transmit_swing_toggle_();
+  bool swing_vertical_() const;
+
   // true if currently on - fujitsus transmit an on flag on when the remote moves from off to on
   bool power_{false};
+
+  // What was last sent to (or seen going to) the unit, to tell a swing-only change from a state change
+  climate::ClimateMode sent_mode_{climate::CLIMATE_MODE_OFF};
+  float sent_temperature_{NAN};
+  optional<climate::ClimateFanMode> sent_fan_mode_{};
+  bool sent_swing_{false};
+  uint32_t last_toggle_sent_ms_{0};
 
   Model model_{MODEL_ARRAH2E};
 };

@@ -89,6 +89,15 @@ void FujitsuJWClimate::transmit_state() {
     ESP_LOGV(TAG, "Transmit off");
     this->transmit_util(FUJITSU_GENERAL_MESSAGE_TYPE_OFF);
     this->power_ = false;
+    this->sent_mode_ = climate::CLIMATE_MODE_OFF;
+    return;
+  }
+
+  // Only the swing changed: send just the swing toggle, as the handset's SWING button does
+  if (this->power_ && this->mode == this->sent_mode_ && this->target_temperature == this->sent_temperature_ &&
+      this->fan_mode == this->sent_fan_mode_) {
+    if (this->swing_vertical_() != this->sent_swing_)
+      this->transmit_swing_toggle_();
     return;
   }
 
@@ -119,22 +128,7 @@ void FujitsuJWClimate::transmit_state() {
   set_nibble(remote_state, FUJITSU_GENERAL_FAN_NIBBLE,
              to_ir_code(FANS, this->fan_mode.value_or(climate::CLIMATE_FAN_AUTO), FUJITSU_GENERAL_FAN_AUTO));
 
-  // Set swing
-  switch (this->swing_mode) {
-    case climate::CLIMATE_SWING_VERTICAL:
-      set_nibble(remote_state, FUJITSU_GENERAL_SWING_NIBBLE, FUJITSU_GENERAL_SWING_VERTICAL);
-      break;
-    case climate::CLIMATE_SWING_HORIZONTAL:
-      set_nibble(remote_state, FUJITSU_GENERAL_SWING_NIBBLE, FUJITSU_GENERAL_SWING_HORIZONTAL);
-      break;
-    case climate::CLIMATE_SWING_BOTH:
-      set_nibble(remote_state, FUJITSU_GENERAL_SWING_NIBBLE, FUJITSU_GENERAL_SWING_BOTH);
-      break;
-    case climate::CLIMATE_SWING_OFF:
-    default:
-      set_nibble(remote_state, FUJITSU_GENERAL_SWING_NIBBLE, FUJITSU_GENERAL_SWING_NONE);
-      break;
-  }
+  // Swing is not part of the state frame on AR-JW / AR-DB remotes: it is toggled by a separate command
 
   // TODO: missing support for outdoor unit low noise
   // remote_state[14] = (byte) remote_state[14] | FUJITSU_GENERAL_OUTDOOR_UNIT_LOW_NOISE_BYTE14;
@@ -144,6 +138,23 @@ void FujitsuJWClimate::transmit_state() {
   this->transmit_(remote_state, FUJITSU_GENERAL_STATE_MESSAGE_LENGTH);
 
   this->power_ = true;
+  this->sent_mode_ = this->mode;
+  this->sent_temperature_ = this->target_temperature;
+  this->sent_fan_mode_ = this->fan_mode;
+
+  // Swing changed together with something else: toggle it once the state frame has gone out
+  if (this->swing_vertical_() != this->sent_swing_) {
+    this->set_timeout("swing", 400, [this]() { this->transmit_swing_toggle_(); });
+  }
+}
+
+bool FujitsuJWClimate::swing_vertical_() const { return this->swing_mode == climate::CLIMATE_SWING_VERTICAL; }
+
+void FujitsuJWClimate::transmit_swing_toggle_() {
+  ESP_LOGD(TAG, "Toggle vertical swing");
+  this->transmit_util(FUJITSU_GENERAL_MESSAGE_TYPE_TOGGLE_SWING_VERTICAL);
+  this->sent_swing_ = !this->sent_swing_;
+  this->last_toggle_sent_ms_ = millis();
 }
 
 void FujitsuJWClimate::transmit_util(uint8_t command) {
@@ -264,6 +275,7 @@ bool FujitsuJWClimate::on_receive(remote_base::RemoteReceiveData data) {
     case FUJITSU_GENERAL_MESSAGE_TYPE_ECONOMY:
     case FUJITSU_GENERAL_MESSAGE_TYPE_NUDGE_HORIZONTAL:
     case FUJITSU_GENERAL_MESSAGE_TYPE_NUDGE_VERTICAL:
+    case FUJITSU_GENERAL_MESSAGE_TYPE_TOGGLE_SWING_VERTICAL:
       ESP_LOGV(TAG, "Received util message");
       recv_message_length = FUJITSU_GENERAL_UTIL_MESSAGE_LENGTH;
       break;
@@ -310,17 +322,34 @@ bool FujitsuJWClimate::on_receive(remote_base::RemoteReceiveData data) {
     ESP_LOGV(TAG, "Received fan mode %X", recv_fan_mode);
     this->fan_mode = decode_fan_mode(recv_fan_mode, this->fan_mode);
 
-    const uint8_t recv_swing_mode = get_nibble(recv_message, FUJITSU_GENERAL_SWING_NIBBLE);
-    ESP_LOGV(TAG, "Received swing mode %X", recv_swing_mode);
-    this->swing_mode = decode_swing_mode(recv_swing_mode);
-
+    // The state frame carries no swing on these remotes, so the swing mode is left as it is
+    this->sent_mode_ = this->mode;
+    this->sent_temperature_ = this->target_temperature;
+    this->sent_fan_mode_ = this->fan_mode;
     this->power_ = true;
   }
 
   else if (recv_message_type == FUJITSU_GENERAL_MESSAGE_TYPE_OFF) {
     ESP_LOGV(TAG, "Received off message");
     this->mode = climate::CLIMATE_MODE_OFF;
+    this->sent_mode_ = climate::CLIMATE_MODE_OFF;
     this->power_ = false;
+  }
+
+  else if (recv_message_type == FUJITSU_GENERAL_MESSAGE_TYPE_TOGGLE_SWING_VERTICAL) {
+    // The receiver also hears our own transmitter: ignore the echo of a toggle we just sent
+    if (millis() - this->last_toggle_sent_ms_ < 1000) {
+      ESP_LOGV(TAG, "Ignoring echo of our own swing toggle");
+      return true;
+    }
+    ESP_LOGV(TAG, "Received swing toggle");
+    this->sent_swing_ = !this->sent_swing_;
+    this->swing_mode = this->sent_swing_ ? climate::CLIMATE_SWING_VERTICAL : climate::CLIMATE_SWING_OFF;
+  }
+
+  else if (recv_message_type == FUJITSU_GENERAL_MESSAGE_TYPE_NUDGE_VERTICAL) {
+    ESP_LOGV(TAG, "Received vertical step");
+    return true;  // moves the louvre one step; nothing to show in the climate state
   }
 
   else {
