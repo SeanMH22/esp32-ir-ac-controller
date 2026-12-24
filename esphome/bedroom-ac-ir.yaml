@@ -96,6 +96,7 @@ sensor:
 external_components:
   - source: github://SeanMH22/esp32-ir-ac-controller@main
     components: [fujitsu_jw]
+    refresh: 1h
   # Or, with the component copied to /config/esphome/components/fujitsu_jw:
   # - source:
   #     type: local

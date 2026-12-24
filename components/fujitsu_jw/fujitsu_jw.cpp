@@ -21,7 +21,9 @@ constexpr uint8_t FUJITSU_GENERAL_STATE_MESSAGE_LENGTH = 15;
 constexpr uint8_t FUJITSU_GENERAL_MESSAGE_TYPE_STATE = 0xFC;
 
 // Util messages - off & eco etc.
-constexpr uint8_t FUJITSU_GENERAL_UTIL_MESSAGE_LENGTH = 7;
+// AR-JW remotes send util messages (off) as 6 bytes with no checksum byte; AR-RAH2E remotes add
+// a 7th checksum byte, which these units ignore.
+constexpr uint8_t FUJITSU_GENERAL_UTIL_MESSAGE_LENGTH = 6;
 // Turns the unit off; a util message, but transmit_state() owns it because it changes the climate state
 constexpr uint8_t FUJITSU_GENERAL_MESSAGE_TYPE_OFF = 0x02;
 
@@ -153,7 +155,6 @@ void FujitsuJWClimate::transmit_util(uint8_t command) {
   remote_state[3] = FUJITSU_GENERAL_COMMON_BYTE3;
   remote_state[4] = FUJITSU_GENERAL_COMMON_BYTE4;
   remote_state[5] = command;
-  remote_state[6] = this->checksum_util_(remote_state);
 
   this->transmit_(remote_state, FUJITSU_GENERAL_UTIL_MESSAGE_LENGTH);
 }
@@ -282,17 +283,14 @@ bool FujitsuJWClimate::on_receive(remote_base::RemoteReceiveData data) {
     ESP_LOGVV(TAG, "%02X", recv_message[byte]);
   }
 
-  const uint8_t recv_checksum = recv_message[recv_message_length - 1];
-  uint8_t calculated_checksum;
+  // Only state messages carry a checksum on these remotes
   if (recv_message_type == FUJITSU_GENERAL_MESSAGE_TYPE_STATE) {
-    calculated_checksum = this->checksum_state_(recv_message);
-  } else {
-    calculated_checksum = this->checksum_util_(recv_message);
-  }
-
-  if (recv_checksum != calculated_checksum) {
-    ESP_LOGV(TAG, "Checksum fail - expected %X - got %X", calculated_checksum, recv_checksum);
-    return false;
+    const uint8_t recv_checksum = recv_message[recv_message_length - 1];
+    const uint8_t calculated_checksum = this->checksum_state_(recv_message);
+    if (recv_checksum != calculated_checksum) {
+      ESP_LOGV(TAG, "Checksum fail - expected %X - got %X", calculated_checksum, recv_checksum);
+      return false;
+    }
   }
 
   if (recv_message_type == FUJITSU_GENERAL_MESSAGE_TYPE_STATE) {

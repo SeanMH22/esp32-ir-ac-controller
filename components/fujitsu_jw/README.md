@@ -6,8 +6,9 @@ against an AR-JW17 on an AST12LMACW). These remotes send a 15-byte state frame w
 units ignore.
 
 It is a copy of ESPHome 2026.12's `fujitsu_general` with three changes: 15-byte state frame, type
-byte 0xFC, length byte 0x08, and the checksum covers bytes 7 to 13. Off, mode, fan, swing and
-temperature fields are unchanged.
+byte 0xFC, length byte 0x08, and the checksum covers bytes 7 to 13. The off command is sent as 6
+bytes with no checksum byte, as the AR-JW17 sends it (fujitsu_general adds a 7th checksum byte,
+which these units ignore). Mode, fan, swing and temperature fields are unchanged.
 
 ```yaml
 external_components:
