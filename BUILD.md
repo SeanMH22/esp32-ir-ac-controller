@@ -3,6 +3,9 @@
 Board: 44 x 30 mm, 2 layers, 1.6 mm, through-hole only. Case: 50 x 67 x 19 mm, two printed parts.
 
 ## Order the PCB (JLCPCB or PCBWay)
+Easiest: order it from the [PCBWay shared project](https://www.pcbway.com/project/shareproject/W718895AS1F2_ir_ac_gerbers_d2eccb0d.html).
+
+Or, at any fab:
 1. Upload `pcb/ir-ac-gerbers.zip`. Defaults are fine: 2 layers, 1.6 mm, HASL, any colour, qty 5.
 2. No assembly, no stencil.
 
