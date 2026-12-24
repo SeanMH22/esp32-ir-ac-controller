@@ -1,0 +1,22 @@
+# fujitsu_jw
+
+ESPHome `climate_ir` platform for Fujitsu split systems with AR-JW / AR-DB style remotes (tested
+against an AR-JW17 on an AST12LMACW). These remotes send a 15-byte state frame with message type
+0xFC. ESPHome's built-in `fujitsu_general` sends the 16-byte AR-RAH2E frame (type 0xFE), which these
+units ignore.
+
+It is a copy of ESPHome 2026.12's `fujitsu_general` with three changes: 15-byte state frame, type
+byte 0xFC, length byte 0x08, and the checksum covers bytes 7 to 13. Off, mode, fan, swing and
+temperature fields are unchanged.
+
+```yaml
+external_components:
+  - source: github://SeanMH22/esp32-ir-ac-controller@main
+    components: [fujitsu_jw]
+
+climate:
+  - platform: fujitsu_jw
+    transmitter_id: ir_tx
+    receiver_id: ir_rx
+    sensor: room_temp
+```
