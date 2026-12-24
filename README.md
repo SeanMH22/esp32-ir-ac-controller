@@ -26,3 +26,9 @@ ESP32-C3 Super Mini boards that control split-system A/Cs over infrared from Hom
 | 3 | TSOP38238 receiver (keeps HA in sync with the real remote) |
 | 5 / 6 | SHT40 SDA / SCL |
 | 8 | Onboard status LED |
+
+## Build guide
+A full beginner-friendly build guide (parts, printing, soldering, flashing, testing, mounting) is here: [ESP32-C3 IR A/C Controller: Build Guide](https://claude.ai/artifact/PsRVKDQibUDE2tjRhcqfR4).
+
+## Licence
+MIT, see [LICENSE](LICENSE). The `components/fujitsu_jw` C++ files are derived from ESPHome and stay under GPLv3; see its [README](components/fujitsu_jw/README.md).

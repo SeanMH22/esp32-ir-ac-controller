@@ -20,3 +20,10 @@ climate:
     receiver_id: ir_rx
     sensor: room_temp
 ```
+
+## Licence
+
+This folder is derived from ESPHome's `fujitsu_general` component. ESPHome licenses its C++ code
+under GPLv3 and its Python code under MIT, so `fujitsu_jw.cpp` and `fujitsu_jw.h` stay under
+GPLv3 (https://www.gnu.org/licenses/gpl-3.0.html) and `__init__.py` / `climate.py` under MIT.
+The rest of this repository is MIT (see the top-level LICENSE).
